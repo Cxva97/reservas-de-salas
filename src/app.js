@@ -6,6 +6,7 @@ const { listarSalas } = require('./salas');
 const { crearReserva } = require('./reservas');
 
 const CARPETA_PUBLICA = path.join(__dirname, '..', 'public');
+const MAXIMO_CUERPO = 10 * 1024; // bytes
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
 
 function responderJson(res, estado, datos) {
@@ -13,12 +14,19 @@ function responderJson(res, estado, datos) {
   res.end(JSON.stringify(datos));
 }
 
-// Lee el cuerpo JSON de un POST o PUT. Si no es JSON válido, devuelve null.
+// Lee el cuerpo JSON de un POST o PUT. Devuelve null si no es application/json,
+// si pasa de 10 KB o si no es JSON válido.
 async function leerCuerpo(req) {
-  let texto = '';
-  for await (const parte of req) texto += parte;
+  const tipo = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+  const partes = [];
+  let bytes = 0;
+  for await (const parte of req) {
+    bytes += parte.length;
+    if (bytes <= MAXIMO_CUERPO) partes.push(parte); // lo que pasa del límite no se guarda
+  }
+  if (tipo !== 'application/json' || bytes > MAXIMO_CUERPO) return null;
   try {
-    return JSON.parse(texto || '{}');
+    return JSON.parse(Buffer.concat(partes).toString('utf8') || '{}');
   } catch {
     return null;
   }

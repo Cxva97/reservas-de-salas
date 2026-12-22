@@ -25,6 +25,9 @@ Hoy las salas se reservan en una planilla compartida y dos equipos llegan a la m
 | ¿Se puede reservar un bloque que ya empezó? | No. A las 10:00 en punto se puede reservar desde las 10:00; a las 10:01, solo desde las 10:30. | Usuario |
 | ¿Se aceptan otras formas de escribir los datos? | No. La hora lleva dos cifras (`09:00`, no `9:00`); `salaId` y `asistentes` son números, no texto. | Usuario |
 | ¿Cuándo son válidos el nombre y el correo? | El nombre no está vacío; el correo tiene la forma `algo@dominio.algo`. No se comprueba que el correo exista. | Usuario |
+| ¿Hay límite de tamaño? | Nombre de hasta 100 caracteres, correo de hasta 254 y solicitud de hasta 10 KB. Si se pasa: «Faltan datos o no son válidos». | Usuario |
+| ¿En qué formato se envía la solicitud? | Solo `Content-Type: application/json`. Con otro: «Faltan datos o no son válidos». | Usuario |
+| ¿Cómo se muestra el nombre en una página? | Como texto (`textContent`), nunca como HTML. | Usuario |
 
 ### Mensajes
 
@@ -68,4 +71,5 @@ Los casos «Faltan datos o no son válidos» y «La sala no existe» también se
 ## Cómo se comprueba
 
 - Pruebas: `tests/reservas.test.js`, una por criterio, con el criterio en el nombre (`CA-01` a `CA-06`). Fijan la hora actual para dar el mismo resultado cualquier día.
+- Pruebas de seguridad, en el mismo archivo: límites de tamaño y formato de la solicitud. No tienen criterio propio por el máximo de 6.
 - Comando: `npm test` termina con `fail 0`.

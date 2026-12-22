@@ -14,6 +14,8 @@ const CIERRE = 18 * 60;
 const BLOQUE = 30;
 const DURACION_MAXIMA = 4 * 60;
 const DIAS_DE_ANTICIPACION = 30;
+const LARGO_NOMBRE = 100;
+const LARGO_CORREO = 254;
 
 // Las pruebas llaman a esto para empezar cada caso sin reservas.
 function limpiarReservas() {
@@ -45,7 +47,9 @@ function datosValidos(datos) {
     esHora(datos.inicio) &&
     esHora(datos.fin) &&
     esTexto(datos.nombre) &&
+    datos.nombre.length <= LARGO_NOMBRE &&
     typeof datos.correo === 'string' &&
+    datos.correo.length <= LARGO_CORREO &&
     /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(datos.correo) &&
     Number.isInteger(datos.asistentes) &&
     datos.asistentes >= 1

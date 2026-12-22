@@ -29,20 +29,22 @@ Número y título en `docs/requerimiento.md`: 1 · Crear una reserva
 
 ## Evidencia
 
-- Pruebas nuevas (archivo y nombre de cada una): en [tests/reservas.test.js](../tests/reservas.test.js), una por criterio:
+- Pruebas nuevas (archivo y nombre de cada una): en [tests/reservas.test.js](../tests/reservas.test.js), una por criterio y dos de seguridad:
   - `CA-01: una reserva que empieza cuando termina otra responde 201 sin el correo`
   - `CA-02: una reserva que se cruza con otra responde 409`
   - `CA-03: en fin de semana o fuera de 08:00 a 18:00 responde 400`
   - `CA-04: fuera de bloques de 30 minutos o de la duración permitida responde 400`
   - `CA-05: con más asistentes que la capacidad de la sala responde 400`
   - `CA-06: en el pasado o a más de 30 días responde 400`
-- Pruebas primero: antes de implementar, `npm test` terminó con `# pass 3` y `# fail 6` (las 6 nuevas en rojo, con 404 porque la ruta no existía).
-- Salida de `npm test` (pega las últimas líneas), con las 6 pruebas nuevas y las 3 de la plantilla:
+  - `Seguridad: un nombre, un correo o una solicitud demasiado largos responden 400`
+  - `Seguridad: una solicitud que no es application/json responde 400`
+- Pruebas primero: antes de implementar, `npm test` terminó con `# pass 3` y `# fail 6` (las 6 de los criterios en rojo, con 404 porque la ruta no existía). Antes de corregir la seguridad, terminó con `# pass 9` y `# fail 2`.
+- Salida de `npm test` (pega las últimas líneas), con las 8 pruebas nuevas y las 3 de la plantilla:
 
   ```
-  # tests 9
+  # tests 11
   # suites 0
-  # pass 9
+  # pass 11
   # fail 0
   # cancelled 0
   # skipped 0
@@ -53,9 +55,9 @@ Número y título en `docs/requerimiento.md`: 1 · Crear una reserva
 
 ## Revisión
 
-- Algo que Claude propuso y rechazaste o corregiste, y por qué:
-- Revisión de seguridad: ¿tu cambio expone datos de personas o secretos? ¿Cómo lo comprobaste?
+- Algo que Claude propuso y rechazaste o corregiste, y por qué: Claude recomendó corregir solo el límite de tamaño y dejar anotado lo demás. Le pedí que también aceptara únicamente solicitudes `application/json`, porque el arreglo era pequeño y no quería dejar abierto un problema que ya conocíamos.
+- Revisión de seguridad: ¿tu cambio expone datos de personas o secretos? ¿Cómo lo comprobaste? Mi cambio no expone correos ni secretos: el correo se guarda en memoria, pero no aparece en la respuesta ni en los errores, y las pruebas usan datos inventados. Lo comprobé pidiéndole a Claude que revisara el commit y probara la API; además, la prueba CA-01 verifica que la respuesta no trae el correo. Queda un riesgo conocido: no hay inicio de sesión, así que cualquiera puede reservar a nombre de otro. Lo dejé fuera de alcance porque el servidor solo funciona en mi máquina, pero haría falta antes de publicarlo.
 
 ## Qué aprendí
 
-Una o dos frases.
+Aprendí que si no decido las reglas antes de programar, las decide Claude por mí. También aprendí que pruebas en verde no significa seguro: todo pasaba y aun así se podía guardar un nombre de 20 millones de letras.

@@ -113,3 +113,25 @@ test('CA-06: en el pasado o a más de 30 días responde 400', async () => {
     'Solo se puede reservar desde ahora y hasta 30 días de anticipación'
   );
 });
+
+test('Seguridad: un nombre, un correo o una solicitud demasiado largos responden 400', async () => {
+  const correoDe = (largo) => `${'a'.repeat(largo - '@ejemplo.com'.length)}@ejemplo.com`;
+  const enElLimite = await reservar({ nombre: 'a'.repeat(100), correo: correoDe(254) });
+  assert.strictEqual(enElLimite.estado, 201);
+
+  await comprobarRechazos(
+    [{ nombre: 'a'.repeat(101) }, { correo: correoDe(255) }, { relleno: 'a'.repeat(10 * 1024) }],
+    400,
+    'Faltan datos o no son válidos'
+  );
+});
+
+test('Seguridad: una solicitud que no es application/json responde 400', async () => {
+  const res = await fetch(`${base}/api/reservas`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(BASE),
+  });
+  assert.strictEqual(res.status, 400);
+  assert.deepStrictEqual(await res.json(), { error: 'Faltan datos o no son válidos' });
+});
